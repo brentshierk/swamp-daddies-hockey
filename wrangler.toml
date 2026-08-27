@@ -1,0 +1,12 @@
+name = "rink-rsvp"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+
+# Locks writes to the page's own origin in browsers. Set this to your Pages URL.
+[vars]
+ALLOWED_ORIGIN = "https://brentshierk.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rink-rsvp"
+database_id = "PASTE_THE_ID_FROM_d1_create"
