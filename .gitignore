@@ -1,0 +1,11 @@
+public/
+
+hockey.ics
+
+sessions.json
+
+pycache/
+
+worker/.wrangler/
+
+node_modules/
