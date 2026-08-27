@@ -1,0 +1,71 @@
+name: build calendar
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # rinks post new ice a few days out; 4x/day is plenty
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+# Least privilege that still lets the Pages deploy job publish.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # build_calendar.py is deliberately stdlib-only. expand_sessions.py needs
+      # dateutil, because expanding RRULEs correctly is not worth hand-rolling.
+      - name: Install dateutil
+        run: pip install --quiet python-dateutil
+
+      - name: Self-check
+        run: python3 test_build_calendar.py
+
+      - name: Build the feed and the session list
+        run: |
+          mkdir -p public
+          python3 build_calendar.py public/hockey.ics
+          python3 expand_sessions.py public/hockey.ics public/sessions.json 42
+          cp index.html style.css app.js public/
+
+      - name: Sanity-check the output
+        run: |
+          # Fail loudly rather than publishing an empty calendar.
+          test "$(grep -c '^BEGIN:VEVENT' public/hockey.ics)" -gt 20
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("public/sessions.json"))
+          n = len(d["sessions"])
+          ids = {s["id"] for s in d["sessions"]}
+          assert n > 20, f"only {n} sessions expanded"
+          assert len(ids) == n, "duplicate session ids would collide in the RSVP table"
+          print(f"{n} sessions, {d['windowStart']} -> {d['windowEnd']}")
+          PY
+          # A forgotten Worker URL means the team can read but never RSVP.
+          if grep -q "YOUR-SUBDOMAIN" public/app.js; then
+            echo "::warning::app.js still has the placeholder Worker URL - RSVPs will be disabled"
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
