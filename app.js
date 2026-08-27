@@ -9,7 +9,7 @@
 
   /* ======================= CONFIGURE THIS ======================= */
   // Your deployed Worker, no trailing slash. wrangler prints it on deploy.
-  var WORKER = "https://rink-rsvp.YOUR-SUBDOMAIN.workers.dev";
+  var WORKER = "https://rink-rsvp.bshierk1996.workers.dev";
   /* ============================================================== */
 
   var FEED = new URL("hockey.ics", location.href).href;

@@ -9,4 +9,4 @@ ALLOWED_ORIGIN = "https://brentshierk.github.io"
 [[d1_databases]]
 binding = "DB"
 database_name = "rink-rsvp"
-database_id = "PASTE_THE_ID_FROM_d1_create"
+database_id = "b5bf8846-510f-4ca2-a982-36afbc8caf2b"
